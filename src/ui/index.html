@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consent Audit</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234f46e5'/><path d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+</head>
+<body>
+
+<header class="appbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 16.5l4.5 4.5L23 11.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="brand-text">
+      <strong>Consent Audit</strong>
+      <span>Tealium &middot; Adobe Analytics</span>
+    </span>
+  </div>
+  <div class="appbar-right">
+    <span class="status-dot" id="appbar-dot" data-state="idle"></span>
+    <span id="appbar-status">Ready</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ SETUP ============ -->
+  <div id="setup">
+
+    <section class="card">
+      <div class="card-head">
+        <span class="step-no">1</span>
+        <div><h2>Sites</h2><p class="sub">A single URL, or a spreadsheet of them.</p></div>
+      </div>
+
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose or drop a spreadsheet of site URLs">
+        <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden>
+        <svg class="drop-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v12"/>
+        </svg>
+        <strong>Drop a spreadsheet here</strong>
+        <span>.xlsx &middot; .csv &middot; .txt &mdash; or click to choose</span>
+        <span class="hint">A column headed <code>url</code>, <code>site</code>, <code>domain</code> or <code>link</code> is used. Otherwise every cell that looks like a URL is picked up, across all sheets.</span>
+      </div>
+      <p id="file-note" class="note" hidden></p>
+
+      <label class="lbl" for="manual">Or paste URLs, one per line</label>
+      <textarea id="manual" rows="3" spellcheck="false" placeholder="https://www.example.com&#10;anothersite.co.in"></textarea>
+
+      <div class="url-head">
+        <h3>Queue <span class="pill" id="url-count">0</span></h3>
+        <button type="button" class="link-btn" id="clear-urls" hidden>clear all</button>
+      </div>
+      <ul id="url-list" class="url-list"></ul>
+      <p id="rejected" class="note warn" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="step-no">2</span>
+        <div><h2>Scenarios</h2><p class="sub">Each runs in a clean browser profile.</p></div>
+      </div>
+      <div class="scen-grid">
+        <label class="scen"><input type="checkbox" value="accept_all" checked>
+          <span><b>Accept All</b><em>page view must fire</em></span></label>
+        <label class="scen"><input type="checkbox" value="reject_all" checked>
+          <span><b>Reject All</b><em>no page view anywhere</em></span></label>
+        <label class="scen"><input type="checkbox" value="performance_opt_in" checked>
+          <span><b>Performance Opt-In</b><em>page view must fire</em></span></label>
+        <label class="scen"><input type="checkbox" value="performance_opt_out" checked>
+          <span><b>Performance Opt-Out</b><em>no page view anywhere</em></span></label>
+      </div>
+
+      <details class="opts" id="opts">
+        <summary>Advanced options</summary>
+        <div class="opt-grid">
+          <label>Internal searches per journey
+            <input type="number" id="searchCount" value="2" min="0" max="10"></label>
+          <label>Sites in parallel
+            <input type="number" id="concurrency" value="1" min="1" max="6"></label>
+          <label>Quiet-network wait (ms)
+            <input type="number" id="settle" value="9000" min="2000" max="60000" step="500"></label>
+          <label>Banner wait (ms)
+            <input type="number" id="bannerTimeout" value="12000" min="2000" max="60000" step="1000"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="controlJourney" checked>
+          <span><b>Accept All control journey</b> &mdash; proves an internal click <em>does</em> fire a page view when consented, which is what makes the Reject All result meaningful.</span></label>
+        <label class="chk"><input type="checkbox" id="toggleProof" checked>
+          <span><b>Prove the toggle in the consent UI</b> &mdash; reopens the preference centre after each choice and captures the Analytics/Performance switch exactly as a visitor would see it.</span></label>
+        <label class="chk"><input type="checkbox" id="embedScreenshots" checked>
+          <span><b>Carry screenshots inside the Excel</b> &mdash; the evidence travels with the numbers.</span></label>
+        <label class="chk"><input type="checkbox" id="wantPdf" checked>
+          <span><b>Produce a PDF</b> &mdash; the full report, print-ready for a client.</span></label>
+        <label class="chk"><input type="checkbox" id="headed">
+          <span><b>Show the browser</b> while it runs. Slower, but you can watch each step.</span></label>
+      </details>
+    </section>
+
+    <section class="card run-card">
+      <div class="run-row">
+        <button id="run" class="run-btn" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Run audit
+        </button>
+        <div class="run-meta">
+          <p class="note" id="run-note">Add at least one site to begin.</p>
+          <p class="note dim">Starts with <kbd>Ctrl</kbd>&nbsp;<kbd>Enter</kbd></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ LIVE RUN ============ -->
+  <section class="card runpanel" id="runpanel" hidden>
+    <div class="runpanel-head">
+      <div>
+        <h2 id="run-title">Running</h2>
+        <p class="sub" id="progress-note"></p>
+      </div>
+      <div class="runpanel-actions">
+        <button id="stop" class="btn danger">Stop</button>
+        <button id="back" class="btn" hidden>New run</button>
+      </div>
+    </div>
+
+    <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+    <div class="counters" id="counters"></div>
+
+    <div id="results" class="results" hidden>
+      <a id="open-report" class="btn primary" target="_blank" rel="noreferrer">Open report</a>
+      <a id="open-pdf" class="btn" download>Download PDF</a>
+      <a id="open-xlsx" class="btn" download>Download Excel</a>
+      <a id="open-json" class="btn ghost" target="_blank" rel="noreferrer">Raw JSON</a>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="filters">
+        <button class="chip on" data-filter="all">All steps</button>
+        <button class="chip" data-filter="problems">Problems only</button>
+        <button class="chip" data-filter="pv">Page views seen</button>
+      </div>
+      <label class="chk inline"><input type="checkbox" id="shots" checked><span>Screenshots</span></label>
+    </div>
+
+    <div id="site-results" class="site-results"></div>
+
+    <details class="logbox" id="logbox">
+      <summary>Activity log</summary>
+      <pre id="log"></pre>
+    </details>
+  </section>
+
+  <section class="card" id="recent-card">
+    <div class="card-head">
+      <div><h2>Previous runs</h2><p class="sub">Reports stay in the output folder.</p></div>
+    </div>
+    <ul id="recent" class="recent"><li class="note">Nothing yet.</li></ul>
+  </section>
+
+  <footer>
+    Each screenshot carries its own evidence &mdash; scenario, step, exact URL, page views seen and verdict &mdash; stamped at capture time.
+    <br>Adobe rule: a <code>/b/ss/</code> hit without a <code>pe</code> parameter is a page view; <code>pe=lnk_*</code> is a link event and is not counted.
+  </footer>
+</main>
+
+<div id="lightbox" class="lightbox" hidden>
+  <button class="lb-close" id="lb-close" aria-label="Close">&times;</button>
+  <figure>
+    <img id="lb-img" alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+</div>
+
+<script src="/vendor/xlsx.js"></script>
+<script src="/ui.js"></script>
+</body>
+</html>

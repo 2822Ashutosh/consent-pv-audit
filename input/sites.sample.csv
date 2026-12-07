@@ -1,0 +1,4 @@
+url,notes (optional column, ignored by the tool)
+https://www.example.com,replace these rows with your own sites
+https://www.anothersite.com,
+thirdsite.co.in,protocol is optional

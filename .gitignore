@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Audit output: screenshots, reports and PDFs of real sites.
+# These are large and can contain findings about client properties, so they are
+# deliberately kept out of version control. Share a run by sending the folder,
+# not by committing it.
+output/
+
+# Playwright
+test-results/
+playwright-report/
+.playwright/
+
+# Local site lists — keep the samples, ignore real ones
+input/*
+!input/sites.sample.csv
+!input/sites.sample.xlsx
+
+# Local overrides that may name internal hosts
+config/overrides.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,35 @@
+{
+  "_readme": [
+    "Per-site overrides. Keys are a hostname (www.example.com) or a registrable domain (example.com).",
+    "Everything is optional — only add what the heuristics get wrong for that site.",
+    "Any key starting with _, # or // is ignored, so you can leave notes in here.",
+    "",
+    "  acceptAll              CSS selector(s) for the Accept All button",
+    "  rejectAll              CSS selector(s) for the Reject All button",
+    "  prefOpen               CSS selector(s) that open the preference centre",
+    "  prefSave               CSS selector(s) for the Save/Confirm button in the preference centre",
+    "  performanceToggle      CSS selector(s) for the performance/analytics toggle",
+    "  performanceCategories  Tealium category names treated as performance, e.g. [\"analytics\",\"monitoring\"]",
+    "  performanceGroups      OneTrust group ids treated as performance, e.g. [\"C0002\"]",
+    "  searchInput            CSS selector for the internal search box",
+    "  searchToggle           CSS selector for the icon that reveals the search box",
+    "  internalLink           CSS selector for the internal link to click",
+    "  settleMs               Override the quiet-network wait for this site, in ms",
+    "",
+    "A selector value may be a single string or an array of strings tried in order."
+  ],
+
+  "_example.com": {
+    "acceptAll": "#cookie-accept-all",
+    "rejectAll": ["#cookie-reject-all", ".cookie-banner .reject"],
+    "prefOpen": "#cookie-settings",
+    "prefSave": "#cookie-save",
+    "performanceToggle": "#toggle-performance",
+    "performanceCategories": ["analytics", "monitoring"],
+    "performanceGroups": ["C0002"],
+    "searchInput": "input#site-search",
+    "searchToggle": "button.search-icon",
+    "internalLink": "nav a.primary",
+    "settleMs": 12000
+  }
+}

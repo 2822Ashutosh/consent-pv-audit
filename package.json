@@ -1,0 +1,21 @@
+{
+  "name": "consent-pv-audit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Consent (CMP) vs Page View audit tool for Tealium + Adobe Analytics",
+  "type": "commonjs",
+  "bin": {
+    "cpaudit": "src/cli.js"
+  },
+  "scripts": {
+    "ui": "node src/server.js",
+    "audit": "node src/cli.js",
+    "test": "node src/selftest.js",
+    "postinstall": "playwright install chromium"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "playwright": "^1.49.1",
+    "xlsx": "^0.18.5"
+  }
+}
